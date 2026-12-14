@@ -1122,11 +1122,11 @@ fn stop_all(app: &AppHandle) {
         }
         std::thread::sleep(Duration::from_millis(300));
     }
-    if let Ok(mut m) = state.running.lock() {
+        if let Ok(mut m) = state.running.lock() {
         for r in m.values_mut() {
             let _ = r.child.kill();
         }
-    }
+    };
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
