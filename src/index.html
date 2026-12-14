@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="es" data-type="software">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="color-scheme" content="dark">
+  <title>Forja</title>
+  <link rel="stylesheet" href="fonts/fonts.css">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Saltar al contenido</a>
+
+  <div class="app" data-enter>
+    <header class="titlebar">
+      <div class="brand">
+        <svg class="brand-mark" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><rect width="8" height="8" fill="#8a5a3b"/><rect x="2" y="5" width="1" height="1" fill="#6e4529"/><rect x="5" y="6" width="1" height="1" fill="#6e4529"/><rect width="8" height="3" fill="#7ccf5a"/><rect y="3" x="1" width="1" height="1" fill="#7ccf5a"/><rect y="3" x="5" width="2" height="1" fill="#7ccf5a"/><rect width="8" height="1" fill="#9be07a"/></svg>
+        <span class="brand-name">Forja</span>
+      </div>
+      <div class="sys" aria-label="Recursos de este PC">
+        <span><b id="sys-ram">…</b> RAM</span>
+        <span><b id="sys-threads">…</b> hilos</span>
+        <span id="sys-java">Buscando Java…</span>
+      </div>
+    </header>
+
+    <nav class="side" aria-label="Secciones">
+      <button class="nav-item is-active" data-view="servers" aria-current="page">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="6" rx="2"/><rect x="3" y="14" width="18" height="6" rx="2"/><circle cx="7" cy="7" r="1"/><circle cx="7" cy="17" r="1"/></svg>
+        Servidores
+      </button>
+      <button class="nav-item" data-view="wizard">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        Nuevo servidor
+      </button>
+      <button class="nav-item" data-view="panel" id="nav-panel" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l4 4L19 6"/></svg>
+        Mi servidor
+      </button>
+      <button class="nav-item" data-view="about">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>
+        Qué incluye
+      </button>
+      <div class="side-foot">
+        <span class="dot" id="side-dot" aria-hidden="true"></span>
+        <span id="side-status">Ningún servidor encendido</span>
+      </div>
+    </nav>
+
+    <main id="main" class="main" tabindex="-1">
+
+      <!-- ============ SERVIDORES ============ -->
+      <section class="view is-shown" data-view="servers" aria-labelledby="h-servers">
+        <div class="hero">
+          <canvas class="world" id="world" data-seed="forja" aria-hidden="true"></canvas>
+          <div class="hero-copy">
+            <h1 id="h-servers">Tu servidor de Minecraft, en tu PC</h1>
+            <p class="lede">Java y Bedrock, premium o no premium. Forja calcula la RAM con lo que tu PC tiene libre ahora mismo.</p>
+            <div class="btn-row">
+              <button class="btn btn-primary" data-go="wizard">Crear servidor</button>
+              <button class="btn btn-ghost" id="btn-open-root">Abrir carpeta de servidores</button>
+            </div>
+          </div>
+        </div>
+
+        <h2 class="section-title">Tus servidores <span class="count" id="srv-count">0</span></h2>
+        <ul class="server-list" id="server-list"></ul>
+        <div class="empty" id="srv-empty" hidden>
+          <p>Todavía no tienes servidores. Crea el primero: tarda un par de minutos.</p>
+        </div>
+
+        <div class="tips">
+          <article class="tip">
+            <h2>Para que entren tus amigos de fuera</h2>
+            <p>En tu casa (mismo WiFi) entran con tu IP local. Desde fuera, abre el puerto 25565 en el router (y 19132 si juegan en Bedrock), o usa un túnel gratuito como playit.gg. Forja nunca toca el router por su cuenta.</p>
+          </article>
+          <article class="tip">
+            <h2>¿Va con lag?</h2>
+            <p>Casi siempre es el mundo generándose, no la RAM. La primera vez, deja que Chunky genere el mapa alrededor del spawn.</p>
+          </article>
+        </div>
+      </section>
+
+      <!-- ============ ASISTENTE ============ -->
+      <section class="view" data-view="wizard" aria-labelledby="h-wizard">
+        <div class="view-head">
+          <div>
+            <h1 id="h-wizard">Nuevo servidor</h1>
+            <p class="lede">Seis pasos. Tarda un par de minutos.</p>
+          </div>
+        </div>
+
+        <ol class="steps" aria-label="Pasos">
+          <li class="is-current" data-step-dot="1"><span>1</span>Básico</li>
+          <li data-step-dot="2"><span>2</span>Mundo</li>
+          <li data-step-dot="3"><span>3</span>RAM</li>
+          <li data-step-dot="4"><span>4</span>Jugadores</li>
+          <li data-step-dot="5"><span>5</span>Plugins</li>
+          <li data-step-dot="6"><span>6</span>Crear</li>
+        </ol>
+
+        <form class="wizard" id="wizard" novalidate>
+          <!-- Paso 1 -->
+          <fieldset class="step is-shown" data-step="1">
+            <legend class="sr-only">Datos básicos</legend>
+            <div class="field">
+              <label for="f-name">Nombre del servidor</label>
+              <input id="f-name" name="name" type="text" maxlength="32" autocomplete="off" value="Mi servidor" required>
+              <p class="hint">Hasta 32 caracteres. Es lo que verán tus amigos en la lista de servidores.</p>
+              <p class="error" id="err-name" hidden>Ponle un nombre de 1 a 32 caracteres: letras, números, espacios y guiones.</p>
+            </div>
+
+            <div class="field">
+              <label for="f-version">Versión de Minecraft</label>
+              <select id="f-version" name="version">
+                <option value="26.3" selected>26.3 (recomendada)</option>
+                <option value="26.4">26.4 (solo Paper)</option>
+                <option value="26.2">26.2</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <span class="label" id="lbl-type">Motor del servidor</span>
+              <div class="choice-grid two" role="radiogroup" aria-labelledby="lbl-type">
+                <label class="choice">
+                  <input type="radio" name="type" value="paper" checked>
+                  <span class="choice-body">
+                    <span class="choice-title">Paper <em>recomendado</em></span>
+                    <span class="choice-text">Rápido y compatible con casi todos los plugins. Ideal hasta ~60 jugadores.</span>
+                  </span>
+                </label>
+                <label class="choice">
+                  <input type="radio" name="type" value="folia">
+                  <span class="choice-body">
+                    <span class="choice-title">Folia <em>avanzado</em></span>
+                    <span class="choice-text">Usa todos los núcleos. Para servidores grandes; algunos plugins no funcionan.</span>
+                  </span>
+                </label>
+              </div>
+            </div>
+          </fieldset>
+
+          <!-- Paso 2: mundo -->
+          <fieldset class="step" data-step="2">
+            <legend class="sr-only">Mundo</legend>
+            <div class="field">
+              <span class="label" id="lbl-gm">Modo de juego</span>
+              <div class="choice-grid" role="radiogroup" aria-labelledby="lbl-gm">
+                <label class="choice">
+                  <input type="radio" name="gamemode" value="survival" checked>
+                  <span class="choice-body">
+                    <span class="choice-title">Supervivencia</span>
+                    <span class="choice-text">Picar, construir y sobrevivir. Lo clásico.</span>
+                  </span>
+                </label>
+                <label class="choice">
+                  <input type="radio" name="gamemode" value="creative">
+                  <span class="choice-body">
+                    <span class="choice-title">Creativo</span>
+                    <span class="choice-text">Bloques infinitos y volar. Para construir sin límites.</span>
+                  </span>
+                </label>
+                <label class="choice">
+                  <input type="radio" name="gamemode" value="adventure">
+                  <span class="choice-body">
+                    <span class="choice-title">Aventura</span>
+                    <span class="choice-text">No se pueden romper bloques. Para mapas y minijuegos.</span>
+                  </span>
+                </label>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="f-difficulty">Dificultad</label>
+              <select id="f-difficulty" name="difficulty">
+                <option value="peaceful">Pacífico (sin monstruos)</option>
+                <option value="easy">Fácil</option>
+                <option value="normal" selected>Normal</option>
+                <option value="hard">Difícil</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="f-seed">Semilla del mundo</label>
+              <input id="f-seed" name="seed" type="text" maxlength="32" autocomplete="off" spellcheck="false" placeholder="Vacío = mundo al azar">
+              <p class="hint">Pega la semilla de un mundo que te guste para que el mapa salga igual. Letras, números y guiones.</p>
+              <p class="error" id="err-seed" hidden>La semilla solo puede tener letras, números y guiones (máx. 32).</p>
+            </div>
+
+            <label class="toggle-row">
+              <span>
+                <span class="toggle-title">Trucos</span>
+                <span class="toggle-text">Permite volar y los bloques de comandos. Los admins podrán usar trucos como /gamemode o /tp.</span>
+              </span>
+              <input type="checkbox" class="switch" name="cheats" id="f-cheats">
+            </label>
+          </fieldset>
+
+          <!-- Paso 3: RAM -->
+          <fieldset class="step" data-step="3">
+            <legend class="sr-only">Memoria RAM</legend>
+            <div class="field">
+              <label for="f-players">¿Cuántos jugadores a la vez, como máximo?</label>
+              <div class="range-row">
+                <input id="f-players" name="players" type="range" min="1" max="100" value="10">
+                <output id="o-players" for="f-players">10</output>
+              </div>
+            </div>
+
+            <div class="ram-card">
+              <div class="ram-top">
+                <div>
+                  <p class="ram-kicker">Te recomendamos</p>
+                  <p class="ram-value"><span id="ram-rec">4</span> GB</p>
+                </div>
+                <div class="ram-now" aria-live="polite">
+                  <p class="ram-now-line"><span class="live-dot" aria-hidden="true"></span>Ahora tu PC usa <b id="now-used">…</b> de <b id="now-total">…</b> · libres <b id="now-free">…</b></p>
+                  <p class="ram-now-apps" id="now-apps"></p>
+                </div>
+              </div>
+
+              <div class="blocks" id="ram-blocks" role="img" aria-label="Memoria del PC en bloques de 0.5 GB"></div>
+              <div class="ram-legend">
+                <span><i class="sw sw-used"></i>En uso ahora</span>
+                <span><i class="sw sw-server"></i>Para el servidor</span>
+                <span><i class="sw sw-margin"></i>Margen para Windows</span>
+                <span><i class="sw sw-over"></i>Se pasa de lo libre</span>
+                <span><i class="sw sw-free"></i>Libre</span>
+              </div>
+
+              <p class="ram-why" id="ram-why"></p>
+
+              <div class="field">
+                <div class="ram-label-row">
+                  <label for="f-ram">RAM para el servidor</label>
+                  <button type="button" class="btn-text" id="btn-use-rec" hidden>Usar lo recomendado</button>
+                </div>
+                <div class="range-row">
+                  <input id="f-ram" name="ram" type="range" min="2" max="12" step="0.5" value="4">
+                  <output id="o-ram" for="f-ram">4 GB</output>
+                </div>
+                <p class="warn" id="ram-warn" hidden></p>
+              </div>
+            </div>
+          </fieldset>
+
+          <!-- Paso 4: quién entra -->
+          <fieldset class="step" data-step="4">
+            <legend class="sr-only">Quién puede entrar</legend>
+
+            <label class="toggle-row">
+              <span>
+                <span class="toggle-title">Jugadores de Bedrock (móvil, consola, Windows)</span>
+                <span class="toggle-text">Añade Geyser y Floodgate. Usa además el puerto UDP 19132.</span>
+              </span>
+              <input type="checkbox" class="switch" name="bedrock" id="f-bedrock" checked>
+            </label>
+
+            <div class="field">
+              <span class="label" id="lbl-auth">Cuentas de Java</span>
+              <div class="choice-grid two" role="radiogroup" aria-labelledby="lbl-auth">
+                <label class="choice">
+                  <input type="radio" name="auth" value="online" checked>
+                  <span class="choice-body">
+                    <span class="choice-title">Solo premium <em>más seguro</em></span>
+                    <span class="choice-text">Mojang verifica cada cuenta. Nadie puede entrar con tu nombre.</span>
+                  </span>
+                </label>
+                <label class="choice">
+                  <input type="radio" name="auth" value="offline">
+                  <span class="choice-body">
+                    <span class="choice-title">También no premium</span>
+                    <span class="choice-text">Entra cualquiera con cualquier nombre. Forja añade AuthMe para que cada uno ponga contraseña.</span>
+                  </span>
+                </label>
+              </div>
+              <div class="callout" id="offline-note" hidden>
+                <strong>Lo que cambia en modo no premium</strong>
+                <ul>
+                  <li>AuthMe pide <code>/register</code> y <code>/login</code> con contraseña al entrar.</li>
+                  <li>SkinsRestorer recupera las skins, que sin verificación no cargan.</li>
+                  <li>Activa la lista blanca si solo juegan amigos: es la protección más fuerte.</li>
+                </ul>
+              </div>
+            </div>
+
+            <label class="toggle-row">
+              <span>
+                <span class="toggle-title">Chat de voz por proximidad</span>
+                <span class="toggle-text">Oyes a quien tienes cerca. Forja baja Simple Voice Chat de Modrinth al crear el servidor. Usa además el puerto UDP 24454.</span>
+              </span>
+              <input type="checkbox" class="switch" name="voice" id="f-voice">
+            </label>
+            <div class="callout callout-quiet" id="voice-note" hidden>
+              <strong>Cómo se conecta cada uno</strong>
+              <ul>
+                <li><b>Java:</b> cada jugador instala el mod Simple Voice Chat en su launcher (Fabric, Forge o NeoForge).</li>
+                <li><b>Bedrock:</b> Bedrock no deja usar el micrófono desde un add-on. Para que hablen, añade el plugin Simple Voice Geyser (de GitHub): les da un enlace para hablar desde el navegador.</li>
+                <li>Simple Voice Chat no se puede incluir dentro de Forja (su licencia lo prohíbe), por eso se descarga al activarlo.</li>
+              </ul>
+            </div>
+
+            <label class="toggle-row">
+              <span>
+                <span class="toggle-title">Lista blanca</span>
+                <span class="toggle-text">Solo entran los nombres que tú añadas.</span>
+              </span>
+              <input type="checkbox" class="switch" name="whitelist" id="f-whitelist">
+            </label>
+          </fieldset>
+
+          <!-- Paso 5: plugins -->
+          <fieldset class="step" data-step="5">
+            <legend class="sr-only">Plugins</legend>
+            <p class="step-intro">Vienen dentro de Forja: no se descargan al crear el servidor. Todos son de código abierto y salen de Modrinth o de GeyserMC.</p>
+            <ul class="plugins" id="plugin-list"></ul>
+          </fieldset>
+
+          <!-- Paso 6: resumen -->
+          <fieldset class="step" data-step="6">
+            <legend class="sr-only">Resumen y EULA</legend>
+            <dl class="summary" id="summary"></dl>
+
+            <div class="callout callout-quiet">
+              <strong>Lo que se descarga</strong>
+              <p>El servidor (Paper o Folia, ~55 MB) desde la web oficial de PaperMC, comprobando su huella. La primera vez que lo enciendas, Paper baja además el servidor oficial de Mojang. Mojang no deja incluirlo dentro de otras apps.</p>
+            </div>
+
+            <label class="check">
+              <input type="checkbox" id="f-eula" name="eula">
+              <span>He leído y acepto la <a href="https://aka.ms/MinecraftEULA" target="_blank" rel="noopener noreferrer">EULA de Minecraft</a>.</span>
+            </label>
+            <p class="error" id="err-eula" hidden>Para crear el servidor tienes que aceptar la EULA tú mismo.</p>
+
+            <div class="progress" id="create-progress" hidden>
+              <div class="progress-bar"><span id="create-bar"></span></div>
+              <p class="progress-msg" id="create-msg" aria-live="polite"></p>
+            </div>
+            <p class="error" id="err-create" hidden></p>
+          </fieldset>
+
+          <div class="wizard-nav">
+            <button type="button" class="btn btn-ghost" id="btn-back" disabled>Atrás</button>
+            <button type="button" class="btn btn-primary" id="btn-next">Siguiente</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- ============ MI SERVIDOR ============ -->
+      <section class="view" data-view="panel" aria-labelledby="h-panel">
+        <div class="view-head">
+          <div>
+            <h1 id="h-panel">Mi servidor</h1>
+            <p class="lede" id="panel-meta"></p>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-ghost" id="btn-folder">Abrir carpeta</button>
+            <button class="btn btn-ghost" id="btn-backup">Copia de seguridad</button>
+            <button class="btn btn-primary" id="btn-power">Encender</button>
+          </div>
+        </div>
+
+        <article class="join-card" aria-labelledby="h-join">
+          <div class="join-head">
+            <h2 id="h-join">Cómo entrar</h2>
+            <span class="pill" id="join-state">Apagado</span>
+          </div>
+          <div class="join-grid">
+            <div class="addr">
+              <p class="addr-label">Java · amigos en tu casa (mismo WiFi)</p>
+              <div class="addr-row">
+                <code class="addr-value" id="addr-java">…</code>
+                <button class="btn btn-ghost btn-sm" data-copy="addr-java">Copiar</button>
+              </div>
+              <p class="addr-how">Minecraft Java → Multijugador → Añadir servidor → pega la dirección.</p>
+            </div>
+            <div class="addr" id="addr-bedrock-box">
+              <p class="addr-label">Bedrock · móvil, consola, Windows</p>
+              <div class="addr-row">
+                <code class="addr-value" id="addr-bedrock">…</code>
+                <button class="btn btn-ghost btn-sm" data-copy="addr-bedrock">Copiar</button>
+              </div>
+              <p class="addr-how">Minecraft → Jugar → Servidores → Añadir servidor. Dirección arriba, puerto <b>19132</b>.</p>
+            </div>
+            <div class="addr">
+              <p class="addr-label">Amigos de fuera de tu casa</p>
+              <div class="addr-row">
+                <code class="addr-value" id="addr-public">Oculta</code>
+                <button class="btn btn-ghost btn-sm" id="btn-public">Ver mi IP pública</button>
+              </div>
+              <p class="addr-how">Solo funciona si abres el puerto 25565 (y 19132 para Bedrock) en tu router, o con un túnel como playit.gg. No la compartas en público.</p>
+            </div>
+          </div>
+          <p class="addr-how" id="addr-tip">En este mismo PC puedes entrar con <code>localhost</code>.</p>
+        </article>
+
+        <div class="gauges">
+          <div class="gauge">
+            <p class="g-label">Estado</p>
+            <p class="g-value" id="g-state">Apagado</p>
+            <p class="g-sub" id="g-state-sub">Pulsa Encender</p>
+          </div>
+          <div class="gauge">
+            <p class="g-label">RAM usada</p>
+            <p class="g-value"><span id="g-ram">0</span><small id="g-ram-max"> / 0 GB</small></p>
+            <div class="g-bar"><span id="g-ram-bar"></span></div>
+          </div>
+          <div class="gauge">
+            <p class="g-label">Jugadores</p>
+            <p class="g-value"><span id="g-players">0</span><small id="g-players-max"> / 0</small></p>
+          </div>
+          <div class="gauge">
+            <p class="g-label">Encendido hace</p>
+            <p class="g-value" id="g-uptime">—</p>
+          </div>
+        </div>
+
+        <article class="players-card" aria-labelledby="h-players">
+          <h2 id="h-players">Jugadores conectados</h2>
+          <ul class="player-list" id="player-list"></ul>
+          <p class="hint" id="players-empty">Nadie conectado todavía. Cuando entre alguien aparecerá aquí y podrás darle permisos con un clic.</p>
+        </article>
+
+        <details class="advanced">
+          <summary>Opciones avanzadas: consola del servidor</summary>
+          <div class="console" role="region" aria-label="Consola del servidor">
+            <div class="console-head">
+              <span class="console-title">Consola</span>
+              <button class="btn-text" id="btn-clear">Limpiar</button>
+            </div>
+            <div class="console-out" id="console" aria-live="polite"></div>
+            <form class="console-in" id="console-form">
+              <label for="cmd" class="sr-only">Comando</label>
+              <span class="prompt" aria-hidden="true">&gt;</span>
+              <input id="cmd" name="cmd" type="text" autocomplete="off" spellcheck="false" maxlength="256" placeholder="Solo si sabes lo que haces, p. ej. chunky start">
+              <button class="btn btn-primary btn-sm" type="submit">Enviar</button>
+            </form>
+          </div>
+        </details>
+      </section>
+
+      <!-- ============ QUÉ INCLUYE ============ -->
+      <section class="view" data-view="about" aria-labelledby="h-about">
+        <div class="view-head">
+          <div>
+            <h1 id="h-about">Qué incluye Forja</h1>
+            <p class="lede">Qué va dentro del instalador, qué se descarga y por qué.</p>
+          </div>
+        </div>
+
+        <div class="about-grid">
+          <article class="about-card">
+            <h2>Dentro del instalador</h2>
+            <ul class="kv" id="about-plugins"></ul>
+          </article>
+          <article class="about-card">
+            <h2>Se descarga al crear un servidor</h2>
+            <ul class="kv">
+              <li><span>Paper o Folia</span><span>~55 MB, de PaperMC, con huella SHA-256</span></li>
+              <li><span>Servidor oficial de Mojang</span><span>La primera vez que lo enciendes</span></li>
+              <li><span>Simple Voice Chat</span><span>Solo con chat de voz, de Modrinth, con huella SHA-512</span></li>
+            </ul>
+            <h2 class="mt">Usa lo que ya tienes</h2>
+            <ul class="kv">
+              <li><span>Java</span><span id="about-java">…</span></li>
+            </ul>
+          </article>
+          <article class="about-card">
+            <h2>Privacidad</h2>
+            <p>Forja no tiene cuentas ni telemetría y no envía nada a ningún servidor nuestro. Los servidores y los datos de tus jugadores se quedan en Documentos\Forja. Solo se conecta a PaperMC y Modrinth al crear un servidor, y a api.ipify.org si pulsas "Ver mi IP pública".</p>
+          </article>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>

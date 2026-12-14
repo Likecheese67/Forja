@@ -1,0 +1,15 @@
+{
+  "name": "forja",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Crea y administra servidores de Minecraft (Java + Bedrock) en tu propio PC.",
+  "license": "MIT",
+  "scripts": {
+    "tauri": "tauri",
+    "dev": "tauri dev",
+    "build": "tauri build"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2"
+  }
+}
