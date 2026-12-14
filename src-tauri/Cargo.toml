@@ -1,6 +1,6 @@
 [package]
 name = "forja"
-version = "0.1.0"
+version = "0.1.1"
 description = "Servidores de Minecraft (Java + Bedrock) en tu propio PC"
 license = "MIT"
 edition = "2021"
