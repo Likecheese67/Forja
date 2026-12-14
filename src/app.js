@@ -574,9 +574,14 @@ $("#btn-power").addEventListener("click", async () => {
       $("#g-state").textContent = "Apagando";
       toast("Guardando el mundo y apagando…");
     } else {
+      const t = Date.now();
+      lastError = "";
       await call("start_server", { id: current.id });
-      setRunning(true, true);
-      toast("Encendiendo. La primera vez tarda 1-2 minutos.");
+      // Si Java ya se cerró mientras arrancaba, no se marca como encendido.
+      if (lastExit < t) {
+        setRunning(true, true);
+        toast("Encendiendo. La primera vez tarda 1-2 minutos.");
+      }
     }
   } catch {}
   btn.disabled = false;
@@ -690,9 +695,12 @@ function line(text) {
   while (out.children.length > 800) out.firstChild.remove();
   out.scrollTop = out.scrollHeight;
 }
+let lastExit = 0;
+let lastError = "";
 api.listen("console", ({ payload }) => {
   if (!current || payload.id !== current.id) return;
   line(payload.line);
+  if (/^Error|ERROR\]|Exception|Unrecognized|Could not/.test(payload.line)) lastError = payload.line;
   if (/Done \(/.test(payload.line)) {
     booted = true;
     setRunning(true);
@@ -700,11 +708,19 @@ api.listen("console", ({ payload }) => {
   }
 });
 api.listen("server-exit", ({ payload }) => {
+  const wasBooted = booted;
   booted = false;
+  lastExit = Date.now();
   if (current && payload.id === current.id) {
     line(payload.line);
     setRunning(false);
     renderPlayers([]);
+    if (!wasBooted) {
+      // Se cerró antes de terminar de arrancar: se avisa y se abre la consola con el detalle.
+      toast(lastError ? `El servidor no pudo arrancar: ${lastError.slice(0, 140)}` : "El servidor se cerró al arrancar. Mira el detalle en Opciones avanzadas.");
+      const adv = document.querySelector("details.advanced");
+      if (adv) adv.open = true;
+    }
   }
   loadServers();
 });
