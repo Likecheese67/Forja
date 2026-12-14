@@ -51,7 +51,8 @@ const BUNDLED: [(&str, &str); 10] = [
 ];
 
 // Flags de Aikar (G1GC), la recomendación habitual de PaperMC para servidores.
-const JVM_FLAGS: [&str; 18] = [
+// Sin G1RSetUpdatingPauseIntervalPercent: Java 25 ya no la reconoce y se niega a arrancar.
+const JVM_FLAGS: [&str; 17] = [
     "-XX:+UseG1GC",
     "-XX:+ParallelRefProcEnabled",
     "-XX:MaxGCPauseMillis=200",
@@ -66,7 +67,6 @@ const JVM_FLAGS: [&str; 18] = [
     "-XX:G1MixedGCCountTarget=4",
     "-XX:InitiatingHeapOccupancyPercent=15",
     "-XX:G1MixedGCLiveThresholdPercent=90",
-    "-XX:G1RSetUpdatingPauseIntervalPercent=5",
     "-XX:SurvivorRatio=32",
     "-XX:+PerfDisableSharedMem",
     "-XX:MaxTenuringThreshold=1",
@@ -1122,7 +1122,7 @@ fn stop_all(app: &AppHandle) {
         }
         std::thread::sleep(Duration::from_millis(300));
     }
-        if let Ok(mut m) = state.running.lock() {
+    if let Ok(mut m) = state.running.lock() {
         for r in m.values_mut() {
             let _ = r.child.kill();
         }
